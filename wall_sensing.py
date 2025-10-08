@@ -21,51 +21,59 @@ from time import sleep
 
 motor = DualMotorDriver(right_ids = (9, 11, 10), left_ids= (15, 13, 14), stby_id=12)
 sensor = DistanceSensor(trigger= 1, echo = 2)
+red = Pin(5, mode= Pin.OUT )
+green = Pin(6, mode= Pin.OUT)
+blue = Pin(7, mode= Pin.OUT)
 
+def turn_off_leds():
+    red.off
+    blue.off
+    green.off
 
 def LED(color):
-    red = Pin(5, mode= Pin.OUT )
-    green = Pin(6, mode= Pin.OUT)
-    blue = Pin(7, mode= Pin.OUT)
-    if color == 'red':
-        red.on
-    if color == 'blue':
-        blue.on
-    if color == 'green':
-        green.on
-    if color == 'off':
-        red.off
-        blue.off
-        green.off
-    else:
-        red.off
-        blue.off
-        green.off
+   turn_off_leds()
+   match color:
+        case 'red':
+            red.on
+        case 'blue':
+            blue.on
+        case 'green':
+            green.on
+        case 'on':
+            red.on
+            blue.on
+            green.on
+
         
-        
-def wall_detection_check(sensor):
+def wall_detection_check():
     dist = sensor.distance
-    if distance != None:
+    if dist != None:
         for i in range(10):
-            LED('red')
-            LED('blue')
-            LED('green')
+            LED('on')
             print("LEDs on")
             sleep(1/5)
             LED('off')
             print("LEDs off")
+            
+def drive_backwards():
+    motor.linear_backward(1)
+    LED('blue')
+
+def drive_forward():
+    motor.linear_forward(1)
+    LED('green')
         
-        
-wall_detection_check(sensor)   
+wall_detection_check()   
 
 
 
 while True:
-    distance = sensor.distance
+    dist = sensor.distance
 # move the robot forward until it reaches a certain distance
-    motor.linear_forward(1)
-    if distance == .25:
-        LED('RED')
+    drive_forward()
+    
+   
+        
         
 
         
