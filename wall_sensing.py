@@ -24,6 +24,8 @@ sensor = DistanceSensor(trigger= 1, echo = 2)
 red = Pin(5, mode= Pin.OUT )
 green = Pin(6, mode= Pin.OUT)
 blue = Pin(7, mode= Pin.OUT)
+ran1 = 0
+ran2 = 0
 
 def turn_off_leds():
     red.off
@@ -62,15 +64,35 @@ def drive_backwards():
 def drive_forward():
     motor.linear_forward(1)
     LED('green')
+
+def Desired_range(DesiredRange):
+    CurrentRange = sensor.distance
+    isWallInRange = (CurrentRange == DesiredRange)
+    if isWallInRange:
+        LED('red')
+
+    return isWallInRange
         
-wall_detection_check()   
+wall_detection_check()
 
 
 
 while True:
-    dist = sensor.distance
-# move the robot forward until it reaches a certain distance
     drive_forward()
+    if Desired_range(.25):
+        sleep(1)
+        drive_backwards()
+        ran1 = ran1 + 1
+    if Desired_range(1):
+        sleep(1)
+        drive_forward()
+        ran2 = ran2 + 1
+    if Desired_range(.5) and ran2 == 1 and ran1 == 2:
+        LED('red')
+        break
+
+
+
     
    
         
