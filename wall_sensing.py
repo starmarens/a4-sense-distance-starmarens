@@ -19,32 +19,34 @@ from picozero import DistanceSensor
 from dual_motor_driver import DualMotorDriver
 from time import sleep
 
-motor = DualMotorDriver(right_ids = (9, 11, 10), left_ids= (15, 13, 14), stby_id=12)
+motor = DualMotorDriver(right_ids=(10, 11, 9), left_ids=(14, 15, 13), stby_id=12)
 sensor = DistanceSensor(trigger= 1, echo = 2)
 red = Pin(5, mode= Pin.OUT )
 green = Pin(6, mode= Pin.OUT)
 blue = Pin(7, mode= Pin.OUT)
-ran1 = 0
-ran2 = 0
+first = False
+second = False
+third = False
+fourth = False
+print("program starting")
 
 def turn_off_leds():
-    red.off
-    blue.off
-    green.off
+    red.off()
+    blue.off()
+    green.off()
 
 def LED(color):
-   turn_off_leds()
-   match color:
-        case 'red':
-            red.on
-        case 'blue':
-            blue.on
-        case 'green':
-            green.on
-        case 'on':
-            red.on
-            blue.on
-            green.on
+    turn_off_leds()
+    if color == 'red':
+        red.on()
+    elif color == 'blue':
+        blue.on()
+    elif color == 'green':
+        green.on()
+    elif color == 'on':
+        red.on()
+        blue.on()
+        green.on()
 
         
 def wall_detection_check():
@@ -52,57 +54,50 @@ def wall_detection_check():
     if dist != None:
         for i in range(10):
             LED('on')
-            print("LEDs on")
             sleep(1/5)
             LED('off')
-            print("LEDs off")
+            first = True
             
 def drive_backwards():
-    motor.linear_backward(1)
+    motor.linear_backward(.5)
     LED('blue')
 
+def drive_stop():
+    LED("red")
+    motor.stop()
+    sleep(1)
+
 def drive_forward():
-    motor.linear_forward(1)
+    motor.linear_forward(.5)
     LED('green')
 
 def Desired_range(DesiredRange):
     CurrentRange = sensor.distance
-    isWallInRange = (CurrentRange == DesiredRange)
+    isWallInRange = (DesiredRange - 0.05 <= CurrentRange <= DesiredRange + 0.05)
+    #isWallInRange = (CurrentRange == DesiredRange)
     if isWallInRange:
-        LED('red')
-
+        drive_stop()
     return isWallInRange
         
 wall_detection_check()
+first = True
 
-
-
-while True:
+while first:
     drive_forward()
     if Desired_range(.25):
-        sleep(1)
-        drive_backwards()
-        ran1 = ran1 + 1
+        second = True
+        first = False
+while second:
+    drive_backwards()
     if Desired_range(1):
-        sleep(1)
-        drive_forward()
-        ran2 = ran2 + 1
-    if Desired_range(.5) and ran2 == 1 and ran1 == 2:
-        LED('red')
-        break
-
-
-
-    
-   
-        
-        
-
-        
-
-       
-   
-   
-   
-        
-        
+        third = True
+        second = False
+while third:
+    drive_forward()
+    if Desired_range(.25):
+        fourth = True
+        third = False
+while fourth:
+    drive_backwards()
+    if Desired_range(.5):
+        fourth = False
